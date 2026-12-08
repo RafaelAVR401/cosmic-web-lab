@@ -6,3 +6,7 @@ código fuente.
 ## Unidades y constantes
 
 ::: cosmoweb.units
+
+## Interfaz de línea de comandos
+
+::: cosmoweb.cli
