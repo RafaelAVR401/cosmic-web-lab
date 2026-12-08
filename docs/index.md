@@ -1,0 +1,66 @@
+# Cosmic Web Lab
+
+Simulación de la formación de estructuras cosmológicas y análisis con
+técnicas de ciencia de datos: del campo de densidad inicial a un modelo
+desplegado que infiere los parámetros cosmológicos Ω_m y σ₈.
+
+## Qué es este proyecto
+
+La gravedad convierte un universo casi homogéneo en una red de halos,
+filamentos y vacíos: la **red cósmica**. Este proyecto la reproduce con
+un código *particle-mesh* propio y la estudia con el flujo de trabajo de
+un data scientist profesional:
+
+1. **Simulación:** condiciones iniciales gaussianas y evolución N-body.
+2. **Datos:** catálogos de halos y datos públicos (Quijote, CAMELS,
+   IllustrisTNG) en un pequeño *data lake* versionado.
+3. **Análisis:** espectro de potencias, función de masa de halos e
+   inferencia bayesiana.
+4. **Modelos:** clasificación de la red cósmica con machine learning,
+   redes convolucionales sobre mapas y emuladores.
+5. **Producto:** pipeline reproducible, API del emulador y aplicación
+   interactiva.
+
+## Preguntas que responde
+
+- ¿Cómo crece la estructura y cómo depende de Ω_m y σ₈?
+- ¿Cuántos halos hay de cada masa y qué modelo teórico los describe mejor?
+- ¿Se puede reconocer la red cósmica usando solo los halos?
+- ¿Cuánto se puede saber de Ω_m y σ₈ a partir de un solo mapa?
+
+## Instalación
+
+El proyecto usa [uv](https://docs.astral.sh/uv/) para gestionar el
+entorno:
+
+```bash
+git clone https://github.com/RafaelAVR401/cosmic-web-lab.git
+cd cosmic-web-lab
+uv sync
+```
+
+## Uso
+
+```bash
+uv run cosmoweb --help     # comandos disponibles
+uv run cosmoweb info       # constantes y unidades del proyecto
+uv run pytest              # tests
+```
+
+## Estado
+
+| Módulo | Contenido | Estado |
+| --- | --- | --- |
+| 0 | Entorno, tests, CI y documentación | En curso |
+| 1 | Cosmología lineal y condiciones iniciales | Pendiente |
+| 2 | Simulación particle-mesh | Pendiente |
+| 3 | Ingeniería de datos y catálogos de halos | Pendiente |
+| 4–6 | Análisis exploratorio, estadística e inferencia | Pendiente |
+| 7–9 | Machine learning, deep learning e inferencia basada en simulaciones | Pendiente |
+| 10–11 | MLOps y producto | Pendiente |
+
+## Documentación
+
+- [Convenciones](convenciones.md): unidades y convenciones usadas en
+  todo el código.
+- [API](api.md): referencia generada a partir del código fuente.
