@@ -221,3 +221,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Específico de cosmic-web-lab ---
+# Datos y resultados de simulaciones (se versionan con DVC)
+data/
+*.h5
+*.hdf5
+
+# Secretos (API key de IllustrisTNG)
+.env
+
+# Sistema operativo
+.DS_Store
