@@ -44,6 +44,7 @@ uv sync
 ```bash
 uv run cosmoweb --help     # comandos disponibles
 uv run cosmoweb info       # constantes y unidades del proyecto
+uv run cosmoweb ics        # condiciones iniciales de Zel'dovich
 uv run pytest              # tests
 ```
 
@@ -52,7 +53,7 @@ uv run pytest              # tests
 | Módulo | Contenido | Estado |
 | --- | --- | --- |
 | 0 | Entorno, tests, CI y documentación | Hecho |
-| 1 | Cosmología lineal y condiciones iniciales | En Curso |
+| 1 | Cosmología lineal y condiciones iniciales | Hecho |
 | 2 | Simulación particle-mesh | Pendiente |
 | 3 | Ingeniería de datos y catálogos de halos | Pendiente |
 | 4–6 | Análisis exploratorio, estadística e inferencia | Pendiente |
