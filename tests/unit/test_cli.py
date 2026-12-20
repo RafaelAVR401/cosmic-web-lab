@@ -26,3 +26,13 @@ def test_help_lista_los_comandos() -> None:
     assert resultado.exit_code == 0
     assert "version" in resultado.output
     assert "info" in resultado.output
+
+
+def test_ics_genera_el_fichero(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    salida = tmp_path / "ics.h5"
+    resultado = runner.invoke(
+        app, ["ics", "--output", str(salida), "--n", "8", "--box-size", "50"]
+    )
+    assert resultado.exit_code == 0
+    assert salida.exists()
+    assert "guardadas" in resultado.output

@@ -8,6 +8,9 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "h5py>=3.16.0",
+    "numpy>=2.5.5",
+    "scipy>=1.18.1",
     "typer>=0.29.3",
 ]
 
@@ -20,6 +23,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "hypothesis>=6.177.1",
     "mkdocstrings-python>=2.0.11",
     "mypy>=2.4.1",
     "pre-commit>=4.7.0",
@@ -27,6 +31,9 @@ dev = [
     "pytest-cov>=7.1.0",
     "ruff>=0.17.6",
     "zensical>=0.1.6",
+]
+reference = [
+    "camb>=2.0.5",
 ]
 
 [tool.ruff]
@@ -47,3 +54,4 @@ warn_unused_configs = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--cov=cosmoweb --cov-report=term-missing"
+markers = ["slow: tests lentos o que necesitan dependencias opcionales (CAMB)"]
