@@ -51,8 +51,8 @@ uv run pytest              # tests
 
 | Módulo | Contenido | Estado |
 | --- | --- | --- |
-| 0 | Entorno, tests, CI y documentación | En curso |
-| 1 | Cosmología lineal y condiciones iniciales | Pendiente |
+| 0 | Entorno, tests, CI y documentación | Hecho |
+| 1 | Cosmología lineal y condiciones iniciales | En Curso |
 | 2 | Simulación particle-mesh | Pendiente |
 | 3 | Ingeniería de datos y catálogos de halos | Pendiente |
 | 4–6 | Análisis exploratorio, estadística e inferencia | Pendiente |
