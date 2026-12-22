@@ -1,8 +1,17 @@
-"""Condiciones iniciales con la aproximación de Zel'dovich.
+r"""Condiciones iniciales con la aproximación de Zel'dovich.
 
-Cada partícula parte de un punto q de una malla regular y se desplaza
-x = q + D(a) Ψ(q), con Ψ_k = i k δ_k / k² (de modo que δ = −∇·Ψ) y
-velocidad peculiar v = a H(a) f(a) D(a) Ψ.
+Cada partícula parte de un punto $\mathbf{q}$ de una malla regular y se
+desplaza
+
+$$
+\mathbf{x} = \mathbf{q} + D(a)\,\boldsymbol{\Psi}(\mathbf{q}),
+\qquad
+\boldsymbol{\Psi}_\mathbf{k} = \frac{i\mathbf{k}}{k^2}\,\delta_\mathbf{k}
+\quad (\text{de modo que } \delta = -\nabla\cdot\boldsymbol{\Psi}),
+$$
+
+con velocidad peculiar
+$\mathbf{v} = a\,H(a)\,f(a)\,D(a)\,\boldsymbol{\Psi}$.
 """
 
 from dataclasses import dataclass
@@ -19,7 +28,7 @@ from cosmoweb.ics.grid import FourierGrid
 def displacement_field(
     delta_k: NDArray[np.complex128], grid: FourierGrid
 ) -> NDArray[np.float64]:
-    """Campo de desplazamiento lineal Ψ a partir de δ_k.
+    r"""Desplazamiento lineal $\boldsymbol{\Psi}$ a partir de $\delta_\mathbf{k}$.
 
     Parameters
     ----------
@@ -31,8 +40,9 @@ def displacement_field(
     Returns
     -------
     ndarray
-        Ψ con forma (3, N, N, N), en Mpc/h. Cumple δ = −∇·Ψ salvo en los
-        modos de Nyquist, que se anulan.
+        $\boldsymbol{\Psi}$ con forma $(3, N, N, N)$, en $\mathrm{Mpc}/h$. Cumple
+        $\delta = -\nabla\cdot\boldsymbol{\Psi}$ salvo en los modos de Nyquist,
+        que se anulan.
     """
     k2 = grid.kmag**2
     k2_safe = np.where(k2 > 0.0, k2, 1.0)
@@ -47,7 +57,7 @@ def displacement_field(
 
 
 def lagrangian_grid(grid: FourierGrid) -> NDArray[np.float64]:
-    """Posiciones iniciales q en los vértices de la malla, forma (N³, 3)."""
+    r"""Posiciones iniciales $\mathbf{q}$ en la malla, forma $(N^3, 3)$."""
     coords = np.arange(grid.n) * grid.cell_size
     qx, qy, qz = np.meshgrid(coords, coords, coords, indexing="ij")
     return np.stack([qx.ravel(), qy.ravel(), qz.ravel()], axis=1)
@@ -55,14 +65,15 @@ def lagrangian_grid(grid: FourierGrid) -> NDArray[np.float64]:
 
 @dataclass(frozen=True)
 class InitialConditions:
-    """Partículas de las condiciones iniciales.
+    r"""Partículas de las condiciones iniciales.
 
     Attributes
     ----------
     positions : ndarray
-        Posiciones comóviles en Mpc/h, forma (N³, 3), dentro de [0, L).
+        Posiciones comóviles en $\mathrm{Mpc}/h$, forma $(N^3, 3)$, dentro de
+        $[0, L)$.
     velocities : ndarray
-        Velocidades peculiares en km/s, forma (N³, 3).
+        Velocidades peculiares en $\mathrm{km\,s^{-1}}$, forma $(N^3, 3)$.
     a : float
         Factor de escala inicial.
     grid : FourierGrid
@@ -88,20 +99,21 @@ def zeldovich_ics(
     a_initial: float,
     seed: int,
 ) -> InitialConditions:
-    """Genera condiciones iniciales con la aproximación de Zel'dovich.
+    r"""Genera condiciones iniciales con la aproximación de Zel'dovich.
 
-    El campo lineal se genera hoy (a = 1) y se escala con D(a_initial).
+    El campo lineal se genera hoy ($a = 1$) y se escala con
+    $D(a_\mathrm{initial})$.
 
     Parameters
     ----------
     cosmo : Cosmology
         Cosmología.
     n : int
-        Partículas por lado (N³ en total). Debe ser par.
+        Partículas por lado ($N^3$ en total). Debe ser par.
     box_size : float
-        Lado de la caja en Mpc/h.
+        Lado de la caja $L$ en $\mathrm{Mpc}/h$.
     a_initial : float
-        Factor de escala inicial; típicamente 0,02 (z ≈ 49).
+        Factor de escala inicial; típicamente $0.02$ ($z \approx 49$).
     seed : int
         Semilla del generador de números aleatorios.
 

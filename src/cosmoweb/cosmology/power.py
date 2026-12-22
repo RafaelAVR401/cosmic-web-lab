@@ -10,7 +10,7 @@ from cosmoweb.cosmology.background import Cosmology
 from cosmoweb.cosmology.transfer import eisenstein_hu_nowiggle
 
 R8: float = 8.0
-"""Radio de suavizado que define σ₈, en Mpc/h."""
+r"""Radio de suavizado que define $\sigma_8$, en $\mathrm{Mpc}/h$."""
 
 _LNK_MIN = np.log(1e-5)
 _LNK_MAX = np.log(1e3)
@@ -18,21 +18,24 @@ _N_INTEGRATION = 8001
 
 
 def tophat_window(x: ArrayLike) -> NDArray[np.float64]:
-    """Transformada de Fourier del filtro top-hat esférico.
+    r"""Transformada de Fourier del filtro top-hat esférico.
 
-    W(x) = 3 (sin x − x cos x) / x³. Para x < 10⁻³ se usa el desarrollo
-    de Taylor 1 − x²/10, porque la fórmula directa pierde precisión por
-    cancelación catastrófica.
+    $$
+    W(x) = \frac{3\,(\sin x - x\cos x)}{x^3}.
+    $$
+
+    Para $x < 10^{-3}$ se usa el desarrollo de Taylor $1 - x^2/10$, porque
+    la fórmula directa pierde precisión por cancelación catastrófica.
 
     Parameters
     ----------
     x : array_like
-        Argumento adimensional, x = kR.
+        Argumento adimensional, $x = kR$.
 
     Returns
     -------
     ndarray
-        W(x), con W(0) = 1.
+        $W(x)$, con $W(0) = 1$.
     """
     x = np.asarray(x, dtype=np.float64)
     small = np.abs(x) < 1e-3
@@ -42,10 +45,14 @@ def tophat_window(x: ArrayLike) -> NDArray[np.float64]:
 
 
 class LinearPower:
-    """Espectro de potencias lineal de la materia, normalizado a σ₈.
+    r"""Espectro de potencias lineal de la materia, normalizado a $\sigma_8$.
 
-    P(k, a) = A k^n_s T²(k) D²(a), con T(k) de Eisenstein & Hu sin BAO y
-    A fijada para que σ(R = 8 Mpc/h, a = 1) = σ₈.
+    $$
+    P(k, a) = A\, k^{n_s}\, T^2(k)\, D^2(a),
+    $$
+
+    con $T(k)$ de Eisenstein & Hu sin BAO y $A$ fijada para que
+    $\sigma(R = 8\ \mathrm{Mpc}/h,\ a = 1) = \sigma_8$.
 
     Parameters
     ----------
@@ -57,20 +64,22 @@ class LinearPower:
         self.cosmo = cosmo
 
     def _shape(self, k: NDArray[np.float64]) -> NDArray[np.float64]:
-        """Espectro sin normalizar, k^n_s T²(k)."""
+        r"""Espectro sin normalizar, $k^{n_s}\, T^2(k)$."""
         transfer = eisenstein_hu_nowiggle(k, self.cosmo)
         return np.asarray(k**self.cosmo.n_s * transfer**2)
 
     @cached_property
     def amplitude(self) -> float:
-        """Amplitud A en (Mpc/h)^(3 + n_s), fijada por σ₈."""
+        r"""Amplitud $A$ en $(\mathrm{Mpc}/h)^{3 + n_s}$, fijada por $\sigma_8$."""
         sigma2_unit = self._sigma2_of_shape(np.array([R8]))[0]
         return float(self.cosmo.sigma8**2 / sigma2_unit)
 
     def _sigma2_of_shape(self, radius: NDArray[np.float64]) -> NDArray[np.float64]:
-        """σ²(R) del espectro sin normalizar, integrando en ln k.
+        r"""$\sigma^2(R)$ del espectro sin normalizar, integrando en $\ln k$.
 
-        σ²(R) = 1/(2π²) ∫ k³ P(k) W²(kR) d ln k.
+        $$
+        \sigma^2(R) = \frac{1}{2\pi^2} \int k^3 P(k)\, W^2(kR)\, \mathrm{d}\ln k.
+        $$
         """
         lnk = np.linspace(_LNK_MIN, _LNK_MAX, _N_INTEGRATION)
         k = np.exp(lnk)
@@ -82,12 +91,13 @@ class LinearPower:
         return np.asarray(simpson(integrand, x=lnk, axis=1) / (2.0 * np.pi**2))
 
     def __call__(self, k: ArrayLike, a: float = 1.0) -> NDArray[np.float64]:
-        """P(k, a) en (Mpc/h)³.
+        r"""$P(k, a)$ en $(\mathrm{Mpc}/h)^3$.
 
         Parameters
         ----------
         k : array_like
-            Número de onda en h/Mpc. Se admite k = 0, donde P = 0.
+            Número de onda en $h\,\mathrm{Mpc}^{-1}$. Se admite $k = 0$, donde
+            $P = 0$.
         a : float, optional
             Factor de escala.
 
@@ -103,7 +113,7 @@ class LinearPower:
         return np.where(k > 0.0, p, 0.0)
 
     def sigma(self, radius: ArrayLike, a: float = 1.0) -> NDArray[np.float64]:
-        """Desviación típica del campo lineal suavizado con un top-hat.
+        r"""Desviación típica del campo lineal suavizado con un top-hat.
 
         Parameters
         ----------
@@ -115,7 +125,7 @@ class LinearPower:
         Returns
         -------
         ndarray
-            σ(R, a).
+            $\sigma(R, a)$.
         """
         r = np.atleast_1d(np.asarray(radius, dtype=np.float64))
         growth = float(self.cosmo.growth_factor(a)) if a != 1.0 else 1.0
