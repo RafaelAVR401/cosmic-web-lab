@@ -16,17 +16,18 @@ from cosmoweb.ics.grid import FourierGrid
 
 @dataclass(frozen=True)
 class PowerSpectrum:
-    """Espectro medido en capas de k.
+    r"""Espectro medido en capas de $k$.
 
     Attributes
     ----------
     k : ndarray
-        Media de |k| de los modos de cada capa, en h/Mpc.
+        Media de $\lvert\mathbf{k}\rvert$ de los modos de cada capa, en
+        $h\,\mathrm{Mpc}^{-1}$.
     power : ndarray
-        P(k) estimado en (Mpc/h)³.
+        $P(k)$ estimado en $(\mathrm{Mpc}/h)^3$.
     n_modes : ndarray
         Número de modos de cada capa en la esfera completa de k. La mitad
-        son independientes, porque δ_{−k} = δ*_k.
+        son independientes, porque $\delta_{-\mathbf{k}} = \delta^*_\mathbf{k}$.
     """
 
     k: NDArray[np.float64]
@@ -35,14 +36,14 @@ class PowerSpectrum:
 
     @property
     def gaussian_error(self) -> NDArray[np.float64]:
-        """Error gaussiano de cada capa, σ_P = P √(2/N_modes)."""
+        r"""Error gaussiano de cada capa, $\sigma_P = P\sqrt{2/N_\text{modos}}$."""
         return np.asarray(self.power * np.sqrt(2.0 / self.n_modes))
 
 
 def _half_space_weights(grid: FourierGrid) -> NDArray[np.float64]:
-    """Peso de cada coeficiente de `rfftn` en la esfera completa de k.
+    r"""Peso de cada coeficiente de `rfftn` en la esfera completa de $k$.
 
-    Los planos k_z = 0 y k_z = Nyquist aparecen una vez; el resto
+    Los planos $k_z = 0$ y $k_z = k_\mathrm{Ny}$ aparecen una vez; el resto
     representa también a su modo opuesto, así que cuenta doble.
     """
     weights = np.full(grid.rfft_shape, 2.0)
@@ -54,19 +55,19 @@ def _half_space_weights(grid: FourierGrid) -> NDArray[np.float64]:
 def bin_by_k(
     values: NDArray[np.float64], grid: FourierGrid, n_bins: int | None = None
 ) -> PowerSpectrum:
-    """Promedia una magnitud definida en la malla de Fourier en capas de |k|.
+    r"""Promedia una magnitud de Fourier en capas de $\lvert\mathbf{k}\rvert$.
 
-    Las capas tienen anchura k_f y van desde k_f/2 hasta k_Ny. El modo
-    k = 0 se excluye.
+    Las capas tienen anchura $k_f$ y van desde $k_f/2$ hasta $k_\mathrm{Ny}$. El
+    modo $k = 0$ se excluye.
 
     Parameters
     ----------
     values : ndarray
-        Magnitud con la forma de `rfftn`, (N, N, N/2 + 1).
+        Magnitud con la forma de `rfftn`, $(N, N, N/2 + 1)$.
     grid : FourierGrid
         Malla.
     n_bins : int, optional
-        Número de capas. Por defecto, hasta k_Ny.
+        Número de capas. Por defecto, hasta $k_\mathrm{Ny}$.
 
     Returns
     -------
@@ -97,16 +98,20 @@ def bin_by_k(
 def measure_power(
     delta: NDArray[np.float64], box_size: float, n_bins: int | None = None
 ) -> PowerSpectrum:
-    """Mide el espectro de potencias de un campo en una malla periódica.
+    r"""Mide el espectro de potencias de un campo en una malla periódica.
 
-    P(k) = ⟨|δ_k|²⟩ / V, con δ_k = V_c · rfftn(δ_x).
+    $$
+    \hat P(k) = \frac{\langle \lvert\delta_\mathbf{k}\rvert^2 \rangle}{V},
+    \qquad
+    \delta_\mathbf{k} = V_c \cdot \texttt{rfftn}(\delta_\mathbf{x}).
+    $$
 
     Parameters
     ----------
     delta : ndarray
-        Contraste de densidad de forma (N, N, N).
+        Contraste de densidad de forma $(N, N, N)$.
     box_size : float
-        Lado de la caja en Mpc/h.
+        Lado de la caja $L$ en $\mathrm{Mpc}/h$.
     n_bins : int, optional
         Número de capas de k.
 

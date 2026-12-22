@@ -16,12 +16,12 @@ T_CMB: float = 2.7255
 def eisenstein_hu_nowiggle(
     k: ArrayLike, cosmo: Cosmology, t_cmb: float = T_CMB
 ) -> NDArray[np.float64]:
-    """Función de transferencia de Eisenstein & Hu sin BAO.
+    r"""Función de transferencia de Eisenstein & Hu sin BAO.
 
     Parameters
     ----------
     k : array_like
-        Número de onda en h/Mpc.
+        Número de onda $k$ en $h\,\mathrm{Mpc}^{-1}$.
     cosmo : Cosmology
         Cosmología.
     t_cmb : float, optional
