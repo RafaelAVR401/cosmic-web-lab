@@ -159,17 +159,17 @@ mismas fases para cualquier espectro.
 Cada partícula parte de un punto $\mathbf{q}$ de la malla regular:
 
 $$
-\boldsymbol{\Psi}_\mathbf{k} = \frac{i\mathbf{k}}{k^2}\,\delta_\mathbf{k}
+\mathbf{\Psi}_\mathbf{k} = \frac{i\mathbf{k}}{k^2}\,\delta_\mathbf{k}
 \quad\Longrightarrow\quad
-\delta = -\nabla\cdot\boldsymbol{\Psi},
+\delta = -\nabla\cdot\mathbf{\Psi},
 $$
 
 $$
-\mathbf{x} = \mathbf{q} + D(a)\,\boldsymbol{\Psi}(\mathbf{q}),
+\mathbf{x} = \mathbf{q} + D(a)\,\mathbf{\Psi}(\mathbf{q}),
 \qquad
-\mathbf{v} = a\,H(a)\,f(a)\,D(a)\,\boldsymbol{\Psi}(\mathbf{q}).
+\mathbf{v} = a\,H(a)\,f(a)\,D(a)\,\mathbf{\Psi}(\mathbf{q}).
 $$
 
 En los modos de Nyquist la derivada no está definida y la componente
-correspondiente de $\boldsymbol{\Psi}_\mathbf{k}$ se anula. Las
+correspondiente de $\mathbf{\Psi}_\mathbf{k}$ se anula. Las
 velocidades peculiares $\mathbf{v}$ están en $\mathrm{km\,s^{-1}}$.
