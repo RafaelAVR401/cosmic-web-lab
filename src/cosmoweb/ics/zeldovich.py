@@ -4,14 +4,14 @@ Cada partícula parte de un punto $\mathbf{q}$ de una malla regular y se
 desplaza
 
 $$
-\mathbf{x} = \mathbf{q} + D(a)\,\boldsymbol{\Psi}(\mathbf{q}),
+\mathbf{x} = \mathbf{q} + D(a)\,\mathbf{\Psi}(\mathbf{q}),
 \qquad
-\boldsymbol{\Psi}_\mathbf{k} = \frac{i\mathbf{k}}{k^2}\,\delta_\mathbf{k}
-\quad (\text{de modo que } \delta = -\nabla\cdot\boldsymbol{\Psi}),
+\mathbf{\Psi}_\mathbf{k} = \frac{i\mathbf{k}}{k^2}\,\delta_\mathbf{k}
+\quad (\text{de modo que } \delta = -\nabla\cdot\mathbf{\Psi}),
 $$
 
 con velocidad peculiar
-$\mathbf{v} = a\,H(a)\,f(a)\,D(a)\,\boldsymbol{\Psi}$.
+$\mathbf{v} = a\,H(a)\,f(a)\,D(a)\,\mathbf{\Psi}$.
 """
 
 from dataclasses import dataclass
@@ -28,7 +28,7 @@ from cosmoweb.ics.grid import FourierGrid
 def displacement_field(
     delta_k: NDArray[np.complex128], grid: FourierGrid
 ) -> NDArray[np.float64]:
-    r"""Desplazamiento lineal $\boldsymbol{\Psi}$ a partir de $\delta_\mathbf{k}$.
+    r"""Desplazamiento lineal $\mathbf{\Psi}$ a partir de $\delta_\mathbf{k}$.
 
     Parameters
     ----------
@@ -40,8 +40,8 @@ def displacement_field(
     Returns
     -------
     ndarray
-        $\boldsymbol{\Psi}$ con forma $(3, N, N, N)$, en $\mathrm{Mpc}/h$. Cumple
-        $\delta = -\nabla\cdot\boldsymbol{\Psi}$ salvo en los modos de Nyquist,
+        $\mathbf{\Psi}$ con forma $(3, N, N, N)$, en $\mathrm{Mpc}/h$. Cumple
+        $\delta = -\nabla\cdot\mathbf{\Psi}$ salvo en los modos de Nyquist,
         que se anulan.
     """
     k2 = grid.kmag**2
