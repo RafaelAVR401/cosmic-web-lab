@@ -1,0 +1,22 @@
+# Simulación de referencia del módulo 2: 128³ partículas en 256 Mpc/h.
+# La malla de fuerza es el doble de fina que la red de partículas (256³).
+n_particles: 128
+n_mesh: 256
+box_size: 256.0
+z_initial: 49.0
+z_final: 0.0
+n_steps: 20
+spacing: linear
+scheme: fastpm
+seed: 42
+backend: numba
+gradient: finite
+fft_workers: -1
+output_dir: data/sims/fiducial_128
+snapshot_redshifts: [3.0, 1.0, 0.5, 0.0]
+cosmology:
+  omega_m: 0.3175
+  omega_b: 0.049
+  h: 0.6711
+  n_s: 0.9624
+  sigma8: 0.834

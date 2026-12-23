@@ -1,0 +1,9 @@
+# Simulación pequeña para probar que todo funciona (unos segundos).
+n_particles: 32
+box_size: 256.0
+z_initial: 49.0
+n_steps: 10
+seed: 42
+backend: numba
+output_dir: data/sims/test_32
+snapshot_redshifts: [1.0, 0.0]

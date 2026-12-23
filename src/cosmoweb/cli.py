@@ -1,5 +1,7 @@
 """Interfaz de línea de comandos de cosmoweb."""
 
+import logging
+from dataclasses import replace
 from importlib.metadata import version as package_version
 from pathlib import Path
 from typing import Annotated
@@ -11,6 +13,20 @@ from cosmoweb.cosmology import Cosmology
 from cosmoweb.ics import save_ics, zeldovich_ics
 
 app = typer.Typer(no_args_is_help=True)
+
+LogLevel = Annotated[
+    str, typer.Option("--log-level", help="DEBUG, INFO, WARNING o ERROR.")
+]
+
+
+def _setup_logging(level: str) -> None:
+    """Configura el logging de la aplicación (formato con hora y módulo)."""
+    logging.basicConfig(
+        level=level.upper(),
+        format="%(asctime)s %(levelname)-7s %(name)s: %(message)s",
+        datefmt="%H:%M:%S",
+        force=True,
+    )
 
 
 @app.callback()
@@ -53,3 +69,45 @@ def ics(
     )
     path = save_ics(result, output)
     typer.echo(f"{n}³ partículas a z = {z:g} guardadas en {path}")
+
+
+@app.command()
+def simulate(
+    config: Annotated[
+        Path, typer.Argument(help="Fichero YAML de configuración.", exists=True)
+    ],
+    output_dir: Annotated[
+        Path | None, typer.Option(help="Sustituye a output_dir del YAML.")
+    ] = None,
+    log_level: LogLevel = "INFO",
+) -> None:
+    """Ejecuta una simulación particle-mesh y guarda sus snapshots."""
+    from cosmoweb.nbody import SimulationConfig, run_and_save
+
+    _setup_logging(log_level)
+    cfg = SimulationConfig.from_file(config)
+    if output_dir is not None:
+        cfg = cfg.with_updates(output_dir=str(output_dir))
+    for path in run_and_save(cfg):
+        typer.echo(f"Snapshot guardado en {path}")
+
+
+@app.command()
+def ensemble(
+    config: Annotated[
+        Path, typer.Argument(help="Fichero YAML del conjunto.", exists=True)
+    ],
+    n_jobs: Annotated[
+        int | None, typer.Option(help="Procesos en paralelo (sustituye al YAML).")
+    ] = None,
+    log_level: LogLevel = "INFO",
+) -> None:
+    """Genera un conjunto de simulaciones en un hipercubo latino de (Ω_m, σ₈)."""
+    from cosmoweb.nbody.ensemble import EnsembleConfig, run_ensemble
+
+    _setup_logging(log_level)
+    cfg = EnsembleConfig.from_file(config)
+    if n_jobs is not None:
+        cfg = replace(cfg, n_jobs=n_jobs)
+    path = run_ensemble(cfg)
+    typer.echo(f"Tabla de parámetros en {path}")

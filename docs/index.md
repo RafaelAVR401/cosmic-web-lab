@@ -45,6 +45,8 @@ uv sync
 uv run cosmoweb --help     # comandos disponibles
 uv run cosmoweb info       # constantes y unidades del proyecto
 uv run cosmoweb ics        # condiciones iniciales de Zel'dovich
+uv run cosmoweb simulate configs/fiducial_128.yaml   # simulación PM
+uv run cosmoweb ensemble configs/ensemble_lh_64.yaml # 200 simulaciones
 uv run pytest              # tests
 ```
 
@@ -54,7 +56,7 @@ uv run pytest              # tests
 | --- | --- | --- |
 | 0 | Entorno, tests, CI y documentación | Hecho |
 | 1 | Cosmología lineal y condiciones iniciales | Hecho |
-| 2 | Simulación particle-mesh | Pendiente |
+| 2 | Simulación particle-mesh | Hecho |
 | 3 | Ingeniería de datos y catálogos de halos | Pendiente |
 | 4–6 | Análisis exploratorio, estadística e inferencia | Pendiente |
 | 7–9 | Machine learning, deep learning e inferencia basada en simulaciones | Pendiente |
@@ -64,4 +66,7 @@ uv run pytest              # tests
 
 - [Convenciones](convenciones.md): unidades y convenciones usadas en
   todo el código.
+- [Simulación particle-mesh](simulacion.md): ecuaciones, algoritmo,
+  decisiones de diseño y validación.
+- [Rendimiento](rendimiento.md): profiling y optimización con Numba.
 - [API](api.md): referencia generada a partir del código fuente.
