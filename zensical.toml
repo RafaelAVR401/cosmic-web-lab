@@ -12,6 +12,8 @@ site_name = "Cosmic Web Lab"
 
 nav = [
   { "Get started" = "index.md" },
+  { "Simulación PM" = "simulacion.md" },
+  { "Rendimiento" = "rendimiento.md" },
   { "Markdown in 5min" = "markdown.md" },
 ]
 

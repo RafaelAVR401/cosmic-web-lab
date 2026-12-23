@@ -36,3 +36,27 @@ def test_ics_genera_el_fichero(tmp_path) -> None:  # type: ignore[no-untyped-def
     assert resultado.exit_code == 0
     assert salida.exists()
     assert "guardadas" in resultado.output
+
+
+def test_simulate_ejecuta_y_guarda(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    config = tmp_path / "sim.yaml"
+    config.write_text("n_particles: 8\nn_steps: 2\nbox_size: 64.0\n")
+    salida = tmp_path / "run"
+    argumentos = ["simulate", str(config), "--output-dir", str(salida)]
+    resultado = runner.invoke(app, [*argumentos, "--log-level", "WARNING"])
+    assert resultado.exit_code == 0, resultado.output
+    assert (salida / "snapshot_z0.00.h5").exists()
+    assert (salida / "config.yaml").exists()
+
+
+def test_ensemble_genera_la_tabla(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    config = tmp_path / "ens.yaml"
+    config.write_text(
+        f"n_sims: 2\noutput_dir: {tmp_path / 'ens'}\n"
+        "base:\n  n_particles: 8\n  n_steps: 2\n  box_size: 64.0\n"
+    )
+    resultado = runner.invoke(
+        app, ["ensemble", str(config), "--n-jobs", "1", "--log-level", "WARNING"]
+    )
+    assert resultado.exit_code == 0, resultado.output
+    assert (tmp_path / "ens" / "params.csv").exists()

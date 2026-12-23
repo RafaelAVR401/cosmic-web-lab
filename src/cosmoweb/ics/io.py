@@ -1,8 +1,6 @@
 """Lectura y escritura de condiciones iniciales en HDF5."""
 
-import subprocess
 from dataclasses import asdict
-from importlib.metadata import version as package_version
 from pathlib import Path
 
 import h5py
@@ -11,21 +9,7 @@ import numpy as np
 from cosmoweb.cosmology import Cosmology
 from cosmoweb.ics.grid import FourierGrid
 from cosmoweb.ics.zeldovich import InitialConditions
-
-
-def _git_commit() -> str:
-    """Hash del commit actual, o "unknown" si no hay repositorio git."""
-    try:
-        result = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
-            capture_output=True,
-            text=True,
-            check=True,
-            timeout=5,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return "unknown"
-    return result.stdout.strip()
+from cosmoweb.provenance import cosmoweb_version, git_commit
 
 
 def save_ics(ics: InitialConditions, path: str | Path) -> Path:
@@ -60,8 +44,8 @@ def save_ics(ics: InitialConditions, path: str | Path) -> Path:
         f.attrs["seed"] = ics.seed
         f.attrs["units_length"] = "Mpc/h"
         f.attrs["units_velocity"] = "km/s"
-        f.attrs["cosmoweb_version"] = package_version("cosmoweb")
-        f.attrs["git_commit"] = _git_commit()
+        f.attrs["cosmoweb_version"] = cosmoweb_version()
+        f.attrs["git_commit"] = git_commit()
         for name, value in asdict(ics.cosmo).items():
             f.attrs[f"cosmo_{name}"] = value
     return path
