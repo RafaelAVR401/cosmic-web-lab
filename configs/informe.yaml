@@ -1,0 +1,11 @@
+# Informe exploratorio del módulo 4: `uv run cosmoweb report`.
+# Las simulaciones que falten se ejecutan; las que ya existen se reutilizan.
+fiducial: configs/fiducial_128.yaml          # proyecciones, PDF, halos, portada
+sigma8_pair: configs/fiducial_128_sigma8_07.yaml   # misma semilla, σ8 = 0,7
+lake: data/lake
+output: reports/figures
+slab: 20.0                  # grosor de las lonchas proyectadas, en Mpc/h
+animation_particles: 64     # la animación usa una simulación más pequeña
+animation_frames: 50
+camels: data/processed/camels/maps.zarr      # opcional: `cosmoweb ingest camels`
+camels_field: Mcdm
