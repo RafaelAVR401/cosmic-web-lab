@@ -4,13 +4,16 @@ import logging
 from dataclasses import replace
 from importlib.metadata import version as package_version
 from pathlib import Path
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
 import typer
 
 from cosmoweb import units
 from cosmoweb.cosmology import Cosmology
 from cosmoweb.ics import save_ics, zeldovich_ics
+
+if TYPE_CHECKING:
+    from cosmoweb.data.build import BuildReport
 
 app = typer.Typer(no_args_is_help=True)
 
@@ -111,3 +114,260 @@ def ensemble(
         cfg = replace(cfg, n_jobs=n_jobs)
     path = run_ensemble(cfg)
     typer.echo(f"Tabla de parámetros en {path}")
+
+
+# --------------------------------------------------------------------------
+# Data lake (módulo 3)
+# --------------------------------------------------------------------------
+
+lake_app = typer.Typer(
+    no_args_is_help=True, help="Data lake de halos y espectros (Parquet + DuckDB)."
+)
+app.add_typer(lake_app, name="lake")
+
+LakeDir = Annotated[Path, typer.Option("--lake", help="Carpeta del data lake.")]
+Force = Annotated[
+    bool, typer.Option("--force", help="Recalcula aunque la partición ya exista.")
+]
+
+
+def _report(report: "BuildReport") -> None:
+    typer.echo(
+        f"{len(report.written)} particiones escritas, {len(report.skipped)} ya existían"
+    )
+
+
+@lake_app.command("build")
+def lake_build(
+    lake: LakeDir = Path("data/lake"),
+    sims: Annotated[
+        Path, typer.Option(help="Carpeta con una subcarpeta por simulación.")
+    ] = Path("data/sims"),
+    ensembles: Annotated[
+        Path, typer.Option(help="Carpeta con conjuntos de simulaciones.")
+    ] = Path("data/ensembles"),
+    skip_ensembles: Annotated[
+        bool, typer.Option("--skip-ensembles", help="No incluye los conjuntos.")
+    ] = False,
+    stage: Annotated[
+        list[str] | None,
+        typer.Option(help="register, halos o measure; repetible (por defecto, todas)."),
+    ] = None,
+    b: Annotated[float, typer.Option(help="Longitud de enlace FoF.")] = 0.2,
+    min_members: Annotated[int, typer.Option(help="Partículas mínimas.")] = 20,
+    mesh_factor: Annotated[int, typer.Option(help="Malla de P(k) / red.")] = 2,
+    force: Force = False,
+    log_level: LogLevel = "INFO",
+) -> None:
+    """Construye el lago con todas las simulaciones encontradas."""
+    from cosmoweb.data.build import STAGES, build_lake
+
+    _setup_logging(log_level)
+    report = build_lake(
+        lake,
+        sims,
+        None if skip_ensembles else ensembles,
+        stages=tuple(stage or STAGES),
+        b=b,
+        min_members=min_members,
+        mesh_factor=mesh_factor,
+        force=force,
+    )
+    _report(report)
+
+
+@lake_app.command("halos")
+def lake_halos(
+    run_dir: Annotated[Path, typer.Argument(help="Carpeta de una simulación.")],
+    lake: LakeDir = Path("data/lake"),
+    b: Annotated[float, typer.Option(help="Longitud de enlace FoF.")] = 0.2,
+    min_members: Annotated[int, typer.Option(help="Partículas mínimas.")] = 20,
+    force: Force = False,
+    log_level: LogLevel = "INFO",
+) -> None:
+    """Registra una simulación y ejecuta Friends-of-Friends en sus snapshots."""
+    from cosmoweb.data.build import build_halos, register_run
+    from cosmoweb.data.lake import Lake
+
+    _setup_logging(log_level)
+    register_run(Lake(lake), run_dir)
+    _report(build_halos(Lake(lake), run_dir, b=b, min_members=min_members, force=force))
+
+
+@lake_app.command("measure")
+def lake_measure(
+    run_dir: Annotated[Path, typer.Argument(help="Carpeta de una simulación.")],
+    lake: LakeDir = Path("data/lake"),
+    mesh_factor: Annotated[int, typer.Option(help="Malla de P(k) / red.")] = 2,
+    force: Force = False,
+    log_level: LogLevel = "INFO",
+) -> None:
+    """Registra una simulación y mide el P(k) de sus snapshots."""
+    from cosmoweb.data.build import build_power, register_run
+    from cosmoweb.data.lake import Lake
+
+    _setup_logging(log_level)
+    register_run(Lake(lake), run_dir)
+    _report(build_power(Lake(lake), run_dir, mesh_factor=mesh_factor, force=force))
+
+
+@lake_app.command("query")
+def lake_query(
+    sql: Annotated[
+        str, typer.Argument(help="Consulta SQL, o ruta de un fichero .sql.")
+    ],
+    lake: LakeDir = Path("data/lake"),
+    output: Annotated[
+        Path | None, typer.Option(help="Guarda el resultado (.csv o .parquet).")
+    ] = None,
+) -> None:
+    """Ejecuta SQL (DuckDB) sobre las tablas del lago."""
+    import pandas as pd
+
+    from cosmoweb.data.lake import Lake
+
+    if sql.endswith(".sql") and Path(sql).exists():
+        sql = Path(sql).read_text(encoding="utf-8")
+    result = Lake(lake).query(sql)
+    if output is None:
+        with pd.option_context("display.width", 120, "display.max_columns", 20):
+            typer.echo(result.to_string(index=False))
+    elif output.suffix == ".parquet":
+        result.to_parquet(output, index=False)
+    else:
+        result.to_csv(output, index=False)
+
+
+@lake_app.command("validate")
+def lake_validate(lake: LakeDir = Path("data/lake")) -> None:
+    """Valida unidades y contenido de todas las tablas del lago."""
+    from cosmoweb.data.lake import validate_lake
+
+    problems = validate_lake(lake)
+    for problem in problems:
+        typer.echo(problem, err=True)
+    if problems:
+        raise typer.Exit(code=1)
+    typer.echo("Lago válido")
+
+
+# --------------------------------------------------------------------------
+# Ingesta de datos externos (módulo 3)
+# --------------------------------------------------------------------------
+
+ingest_app = typer.Typer(
+    no_args_is_help=True, help="Ingesta de CAMELS, Quijote e IllustrisTNG."
+)
+app.add_typer(ingest_app, name="ingest")
+
+
+def parse_realizations(text: str) -> list[int]:
+    """Convierte "0-9" o "0,3,7" (o una mezcla, "0-3,8") en una lista."""
+    result: list[int] = []
+    for part in text.split(","):
+        start, sep, end = part.strip().partition("-")
+        if sep:
+            result.extend(range(int(start), int(end) + 1))
+        else:
+            result.append(int(start))
+    return result
+
+
+@ingest_app.command("camels")
+def ingest_camels_cmd(
+    field: Annotated[str, typer.Option(help="Campo (Mcdm, Mgas, T...).")] = "Mcdm",
+    n_maps: Annotated[int, typer.Option(help="Mapas a descargar.")] = 150,
+    suite: Annotated[str, typer.Option(help="IllustrisTNG, SIMBA o Astrid.")] = (
+        "IllustrisTNG"
+    ),
+    lake: LakeDir = Path("data/lake"),
+    raw_dir: Annotated[Path, typer.Option(help="Datos crudos.")] = Path(
+        "data/raw/camels"
+    ),
+    zarr_store: Annotated[Path, typer.Option(help="Almacén Zarr.")] = Path(
+        "data/processed/camels/maps.zarr"
+    ),
+    force: Force = False,
+    log_level: LogLevel = "INFO",
+) -> None:
+    """Descarga los primeros mapas 2D de CAMELS y sus parámetros."""
+    from cosmoweb.data.sources.camels import ingest_camels
+    from cosmoweb.data.sources.http import make_session
+
+    _setup_logging(log_level)
+    paths = ingest_camels(
+        make_session(),
+        lake,
+        field=field,
+        n_maps=n_maps,
+        suite=suite,
+        raw_dir=raw_dir,
+        zarr_store=zarr_store,
+        force=force,
+    )
+    for name, path in paths.items():
+        typer.echo(f"{name}: {path}")
+
+
+@ingest_app.command("quijote-plan")
+def ingest_quijote_plan(
+    destination: Annotated[
+        str, typer.Option(help="Tu colección de Globus (Globus Connect Personal).")
+    ],
+    destination_dir: Annotated[
+        str, typer.Option(help="Carpeta de destino en esa colección.")
+    ] = "/~/cosmic-web-lab/data/raw/quijote",
+    realizations: Annotated[str, typer.Option(help='Por ejemplo "0-9".')] = "0-9",
+) -> None:
+    """Imprime los comandos de Globus para traer halos y P(k) de Quijote."""
+    from cosmoweb.data.sources.quijote import transfer_plan
+
+    typer.echo(
+        transfer_plan(parse_realizations(realizations), destination, destination_dir)
+    )
+
+
+@ingest_app.command("quijote")
+def ingest_quijote_cmd(
+    local_root: Annotated[
+        Path, typer.Option(help="Carpeta con los ficheros traídos por Globus.")
+    ] = Path("data/raw/quijote"),
+    realizations: Annotated[str, typer.Option(help='Por ejemplo "0-9".')] = "0-9",
+    lake: LakeDir = Path("data/lake"),
+    log_level: LogLevel = "INFO",
+) -> None:
+    """Carga en el lago los halos y P(k) de Quijote ya descargados."""
+    from cosmoweb.data.sources.quijote import ingest_quijote
+
+    _setup_logging(log_level)
+    written = ingest_quijote(lake, local_root, parse_realizations(realizations))
+    typer.echo(f"{len(written)} catálogos cargados")
+
+
+@ingest_app.command("tng")
+def ingest_tng_cmd(
+    simulation: Annotated[str, typer.Option(help="Simulación de TNG.")] = (
+        "TNG100-1-Dark"
+    ),
+    snapshot: Annotated[int, typer.Option(help="Snapshot (99 es z = 0).")] = 99,
+    redshift: Annotated[float, typer.Option(help="Redshift del snapshot.")] = 0.0,
+    lake: LakeDir = Path("data/lake"),
+    raw_dir: Annotated[Path, typer.Option(help="Datos crudos.")] = Path("data/raw/tng"),
+    log_level: LogLevel = "INFO",
+) -> None:
+    """Descarga el catálogo de grupos de TNG (necesita TNG_API_KEY)."""
+    from cosmoweb.data.sources.tng import MissingAPIKeyError, ingest_tng
+
+    _setup_logging(log_level)
+    try:
+        sim_id = ingest_tng(
+            lake,
+            simulation=simulation,
+            snapshot=snapshot,
+            redshift=redshift,
+            raw_dir=raw_dir,
+        )
+    except MissingAPIKeyError as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(code=2) from error
+    typer.echo(f"Cargado como {sim_id}")
