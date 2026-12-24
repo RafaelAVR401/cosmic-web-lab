@@ -224,7 +224,7 @@ __marimo__/
 
 # --- Específico de cosmic-web-lab ---
 # Datos y resultados de simulaciones (se versionan con DVC)
-data/
+/data/
 *.h5
 *.hdf5
 
