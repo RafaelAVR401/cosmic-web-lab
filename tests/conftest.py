@@ -2,7 +2,11 @@
 
 from pathlib import Path
 
+import matplotlib
 import pytest
+
+# Sin ventanas: los tests de figuras solo dibujan en memoria.
+matplotlib.use("Agg")
 
 from cosmoweb.nbody import SimulationConfig, run_and_save
 from cosmoweb.nbody.ensemble import EnsembleConfig, run_ensemble

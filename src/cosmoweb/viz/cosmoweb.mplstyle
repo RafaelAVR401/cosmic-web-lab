@@ -1,0 +1,41 @@
+# Estilo de las figuras de cosmoweb (matplotlib).
+# Uso: `with cosmoweb.viz.style(): ...` o plt.style.use(cosmoweb.viz.STYLE_PATH).
+
+# Tamaño pensado para una columna de informe; las figuras de varios paneles
+# lo cambian explícitamente.
+figure.figsize: 6.4, 4.0
+figure.dpi: 110
+figure.constrained_layout.use: True
+savefig.dpi: 160
+savefig.bbox: tight
+savefig.facecolor: white
+
+# Tipografía: tamaños pequeños pero legibles impresos.
+font.size: 10
+axes.titlesize: 11
+axes.titleweight: bold
+axes.titlelocation: left
+axes.labelsize: 10
+xtick.labelsize: 9
+ytick.labelsize: 9
+legend.fontsize: 9
+legend.frameon: False
+
+# Ejes limpios: sin marco arriba ni a la derecha, sin rejilla por defecto.
+axes.spines.top: False
+axes.spines.right: False
+axes.grid: False
+grid.color: 0.88
+grid.linewidth: 0.6
+axes.edgecolor: 0.35
+xtick.color: 0.35
+ytick.color: 0.35
+axes.labelcolor: 0.15
+
+# Colores: gris para el contexto y un azul de acento; mapas perceptualmente
+# uniformes (nunca jet).
+axes.prop_cycle: cycler('color', ['1f5fbf', '8a8a8a', 'd9822b', '2a9d8f', '9b5de5', 'c0392b'])
+image.cmap: magma
+image.interpolation: nearest
+lines.linewidth: 1.6
+lines.markersize: 4
