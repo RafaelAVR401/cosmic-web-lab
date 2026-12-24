@@ -52,6 +52,7 @@ uv run cosmoweb ensemble configs/ensemble_lh_64.yaml # 200 simulaciones
 uv run cosmoweb lake build # halos y P(k) de todas las simulaciones
 uv run cosmoweb lake query sql/01_inventario.sql     # SQL sobre el lago
 uv run cosmoweb report     # informe exploratorio en reports/figures/
+uv run cosmoweb stats      # análisis estadístico en reports/estadistica/
 uv run pytest              # tests
 ```
 
@@ -64,7 +65,8 @@ uv run pytest              # tests
 | 2 | Simulación particle-mesh | Hecho |
 | 3 | Ingeniería de datos y catálogos de halos | Hecho |
 | 4 | Análisis exploratorio y visualización | Hecho |
-| 5–6 | Estadística e inferencia | Pendiente |
+| 5 | Estadística: errores, covarianzas y comparación de modelos | Hecho |
+| 6 | Inferencia bayesiana | Pendiente |
 | 7–9 | Machine learning, deep learning e inferencia basada en simulaciones | Pendiente |
 | 10–11 | MLOps y producto | Pendiente |
 
@@ -79,4 +81,6 @@ uv run pytest              # tests
   SQL con DuckDB, ingesta de CAMELS, Quijote y TNG, y pipeline con DVC.
 - [Informe exploratorio](informe.md): cómo se forma la red cósmica y
   cómo cambia con σ₈, en figuras que se regeneran en cada merge.
+- [Estadística](estadistica.md): covarianza de P(k), función de masa de
+  halos y qué modelo la describe mejor, con incertidumbres.
 - [API](api.md): referencia generada a partir del código fuente.

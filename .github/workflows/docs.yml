@@ -31,6 +31,17 @@ jobs:
       - name: Informe exploratorio
         run: uv run cosmoweb report configs/informe.yaml
       - run: cp -r reports/figures docs/figuras
+      # Las 350 simulaciones del análisis estadístico se guardan en la caché
+      # de GitHub Actions: solo se repiten si cambia su configuración o el
+      # código que las produce.
+      - name: Caché de las simulaciones de estadística
+        uses: actions/cache@v4
+        with:
+          path: data/stats
+          key: stats-${{ hashFiles('configs/estadistica.yaml', 'src/cosmoweb/nbody/**', 'src/cosmoweb/ics/**', 'src/cosmoweb/cosmology/**', 'src/cosmoweb/measure/**') }}
+      - name: Análisis estadístico
+        run: uv run cosmoweb stats configs/estadistica.yaml
+      - run: cp -r reports/estadistica docs/figuras/estadistica
       - run: uv run zensical build --clean
       - uses: actions/upload-pages-artifact@v5
         with:

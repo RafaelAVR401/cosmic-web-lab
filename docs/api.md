@@ -91,6 +91,20 @@ código fuente.
 
 ::: cosmoweb.report
 
+## Estadística
+
+::: cosmoweb.stats.covariance
+
+::: cosmoweb.stats.jackknife
+
+::: cosmoweb.stats.massfunction
+
+::: cosmoweb.stats.bootstrap
+
+::: cosmoweb.stats.simulations
+
+::: cosmoweb.stats.analysis
+
 ## Procedencia
 
 ::: cosmoweb.provenance
