@@ -47,6 +47,8 @@ uv run cosmoweb info       # constantes y unidades del proyecto
 uv run cosmoweb ics        # condiciones iniciales de Zel'dovich
 uv run cosmoweb simulate configs/fiducial_128.yaml   # simulación PM
 uv run cosmoweb ensemble configs/ensemble_lh_64.yaml # 200 simulaciones
+uv run cosmoweb lake build # halos y P(k) de todas las simulaciones
+uv run cosmoweb lake query sql/01_inventario.sql     # SQL sobre el lago
 uv run pytest              # tests
 ```
 
@@ -57,7 +59,7 @@ uv run pytest              # tests
 | 0 | Entorno, tests, CI y documentación | Hecho |
 | 1 | Cosmología lineal y condiciones iniciales | Hecho |
 | 2 | Simulación particle-mesh | Hecho |
-| 3 | Ingeniería de datos y catálogos de halos | Pendiente |
+| 3 | Ingeniería de datos y catálogos de halos | Hecho |
 | 4–6 | Análisis exploratorio, estadística e inferencia | Pendiente |
 | 7–9 | Machine learning, deep learning e inferencia basada en simulaciones | Pendiente |
 | 10–11 | MLOps y producto | Pendiente |
@@ -69,4 +71,6 @@ uv run pytest              # tests
 - [Simulación particle-mesh](simulacion.md): ecuaciones, algoritmo,
   decisiones de diseño y validación.
 - [Rendimiento](rendimiento.md): profiling y optimización con Numba.
+- [Datos](datos.md): halos con Friends-of-Friends, data lake en Parquet,
+  SQL con DuckDB, ingesta de CAMELS, Quijote y TNG, y pipeline con DVC.
 - [API](api.md): referencia generada a partir del código fuente.

@@ -1,0 +1,65 @@
+# Pipeline reproducible: simulate → register → halos / measure → validate.
+#
+# DVC guarda el hash de cada dependencia y de cada salida en dvc.lock.
+# `dvc repro` solo vuelve a ejecutar una etapa si ha cambiado algo de lo que
+# depende (código, configuración o parámetros). `dvc dag` dibuja el grafo.
+stages:
+  simulate:
+    foreach: ${simulate.configs}
+    do:
+      cmd: uv run cosmoweb simulate configs/${item}.yaml --output-dir data/sims/${item}
+      deps:
+        - configs/${item}.yaml
+        - src/cosmoweb/cosmology
+        - src/cosmoweb/ics
+        - src/cosmoweb/nbody
+      outs:
+        - data/sims/${item}
+
+  register:
+    cmd: >-
+      uv run cosmoweb lake build --stage register --sims data/sims
+      --lake data/lake --skip-ensembles
+    deps:
+      - data/sims
+      - src/cosmoweb/data
+    outs:
+      - data/lake/simulations
+      - data/lake/snapshots
+
+  halos:
+    cmd: >-
+      uv run cosmoweb lake build --stage halos --sims data/sims
+      --lake data/lake --skip-ensembles
+      --b ${halos.b} --min-members ${halos.min_members}
+    deps:
+      - data/sims
+      - data/lake/simulations
+      - src/cosmoweb/halos
+      - src/cosmoweb/data
+    params:
+      - halos
+    outs:
+      - data/lake/halos
+
+  measure:
+    cmd: >-
+      uv run cosmoweb lake build --stage measure --sims data/sims
+      --lake data/lake --skip-ensembles --mesh-factor ${measure.mesh_factor}
+    deps:
+      - data/sims
+      - data/lake/simulations
+      - src/cosmoweb/measure
+      - src/cosmoweb/data
+    params:
+      - measure
+    outs:
+      - data/lake/power_spectra
+
+  validate:
+    cmd: uv run cosmoweb lake validate --lake data/lake
+    deps:
+      - data/lake/simulations
+      - data/lake/snapshots
+      - data/lake/halos
+      - data/lake/power_spectra

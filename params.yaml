@@ -1,0 +1,11 @@
+# Parámetros del pipeline de DVC (dvc.yaml). Cambiar uno y ejecutar
+# `dvc repro` vuelve a ejecutar solo las etapas que dependen de él.
+simulate:
+  # Configuraciones de configs/ que se simulan (sin la extensión .yaml).
+  configs:
+    - test_32
+halos:
+  b: 0.2            # longitud de enlace, en unidades de la separación media
+  min_members: 20   # partículas mínimas por halo
+measure:
+  mesh_factor: 2    # malla del P(k) = mesh_factor × partículas por lado
