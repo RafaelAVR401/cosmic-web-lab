@@ -403,3 +403,31 @@ def report(
         cfg = replace(cfg, output=output)
     produced = build_report(cfg, animation=animation)
     typer.echo(f"{len(produced)} ficheros en {cfg.output}")
+
+
+# --------------------------------------------------------------------------
+# Análisis estadístico (módulo 5)
+# --------------------------------------------------------------------------
+
+
+@app.command("stats")
+def stats_command(
+    config: Annotated[Path, typer.Argument(help="Configuración del análisis.")] = Path(
+        "configs/estadistica.yaml"
+    ),
+    output: Annotated[
+        Path | None, typer.Option(help="Carpeta de resultados (sustituye la del YAML).")
+    ] = None,
+    log_level: LogLevel = "INFO",
+) -> None:
+    """Covarianza de P(k), función de masa y comparación de modelos."""
+    from dataclasses import replace
+
+    from cosmoweb.stats.analysis import StatsConfig, run_analysis
+
+    _setup_logging(log_level)
+    cfg = StatsConfig.from_file(config)
+    if output is not None:
+        cfg = replace(cfg, output=output)
+    produced = run_analysis(cfg)
+    typer.echo(f"{len(produced)} ficheros en {cfg.output}")

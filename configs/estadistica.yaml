@@ -1,0 +1,26 @@
+# Análisis estadístico del módulo 5: `uv run cosmoweb stats`.
+# Todo lo que decide el resultado se fija aquí ANTES de verlo (rango de k,
+# masa mínima, bins): elegirlo después para que salga mejor es p-hacking.
+output: reports/estadistica
+cache: data/stats            # simulaciones en caché: la 2.ª ejecución tarda segundos
+lake: data/lake
+
+# Conjunto para la covarianza: cajas pequeñas, muchas semillas.
+n_particles: 64
+box_size: 128.0
+n_steps: 10
+backend: numba
+n_sims: 250                  # 200 para estimar la covarianza + 50 de prueba
+n_test: 50                   # reservadas para medir el sesgo del χ²
+n_pairs: 50                  # parejas paired-fixed (100 simulaciones más)
+first_seed: 1000
+n_jobs: -1
+k_fraction: 0.5              # k_max = mitad de la frecuencia de Nyquist de la red
+hartlap_sizes: [20, 50, 200]
+jackknife_divisions: 4       # 4³ = 64 subcajas
+
+# Función de masa: halos FoF de la simulación fiducial a z = 0.
+mass_simulation: configs/fiducial_128.yaml
+min_particles: 50            # por debajo, FoF pierde masa por resolución
+per_decade: 5                # bins de 0,2 dex
+bootstrap_resamples: 499
