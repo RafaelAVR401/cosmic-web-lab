@@ -25,33 +25,11 @@ from pathlib import Path
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy import fft
 
 from cosmoweb.cosmology import LinearPower
 from cosmoweb.ics import FourierGrid, gaussian_field_fourier
-from cosmoweb.measure import PowerSpectrum, bin_by_k, measure_power
+from cosmoweb.measure import bin_by_k, measure_power, measure_power_particles
 from cosmoweb.nbody import Simulation, density_contrast, load_snapshot
-
-
-def measure_particles(
-    positions: NDArray[np.float64], box_size: float, n_mesh: int
-) -> PowerSpectrum:
-    """P(k) de partículas con la ventana CIC corregida y sin ruido de Poisson."""
-    grid = FourierGrid(n=n_mesh, box_size=box_size)
-    delta = density_contrast(positions, n_mesh, box_size)
-    delta_k = grid.cell_volume * fft.rfftn(delta, workers=-1)
-    half = 0.5 * grid.cell_size
-    window = np.ones(grid.rfft_shape)
-    for k_axis in grid.kvec:
-        window = window * np.sinc(k_axis * half / np.pi) ** 2
-    power_modes = np.abs(delta_k / window) ** 2 / grid.volume
-    spectrum = bin_by_k(power_modes, grid)
-    shot_noise = grid.volume / positions.shape[0]
-    return PowerSpectrum(
-        k=spectrum.k,
-        power=spectrum.power - shot_noise,
-        n_modes=spectrum.n_modes,
-    )
 
 
 def camb_reference(
@@ -125,7 +103,7 @@ def main() -> None:
     final = loaded[-1]
     if abs(final.state.redshift) > 1e-6:
         return
-    measured = measure_particles(final.state.positions, box, args.mesh)
+    measured = measure_power_particles(final.state.positions, box, args.mesh)
     cosmo_attrs = {
         "h": config.cosmology.h,
         "omega_b": config.cosmology.omega_b,
