@@ -15,6 +15,9 @@ def gaussian_field_fourier(
     grid: FourierGrid,
     power: PowerFunction,
     rng: np.random.Generator,
+    *,
+    fixed_amplitude: bool = False,
+    invert_phases: bool = False,
 ) -> NDArray[np.complex128]:
     r"""Coeficientes de la FFT real de un campo gaussiano con espectro $P(k)$.
 
@@ -31,6 +34,15 @@ def gaussian_field_fourier(
         $P(k)$ en $(\mathrm{Mpc}/h)^3$, con $k$ en $h\,\mathrm{Mpc}^{-1}$.
     rng : numpy.random.Generator
         Generador de números aleatorios.
+    fixed_amplitude : bool, optional
+        Campo de amplitud fija (*fixed*, Angulo y Pontzen 2016): cada modo
+        tiene exactamente $\lvert\delta_\mathbf{k}\rvert^2 = P(k)\,V$ y solo
+        la fase es aleatoria. Ya no es un campo gaussiano, pero su $P(k)$ no
+        tiene varianza cósmica en las condiciones iniciales.
+    invert_phases : bool, optional
+        Suma $\pi$ a todas las fases ($\delta_\mathbf{k} \to -\delta_\mathbf{k}$):
+        la pareja (*paired*) de la simulación con la misma semilla. Donde una
+        tiene un pico, la otra tiene un valle.
 
     Returns
     -------
@@ -40,6 +52,13 @@ def gaussian_field_fourier(
     """
     noise = rng.standard_normal((grid.n, grid.n, grid.n))
     noise_k = fft.rfftn(noise, workers=-1)
+    if fixed_amplitude:
+        # El ruido blanco de varianza 1 tiene <|ruido_k|²> = N³: se conserva la
+        # fase y se fija el módulo a ese valor esperado en todos los modos.
+        modulus = np.abs(noise_k)
+        noise_k = noise_k / np.where(modulus > 0, modulus, 1.0) * np.sqrt(grid.n**3)
+    if invert_phases:
+        noise_k = -noise_k
     amplitude = np.sqrt(power(grid.kmag) / grid.cell_volume)
     delta_k = noise_k * amplitude
     delta_k[0, 0, 0] = 0.0

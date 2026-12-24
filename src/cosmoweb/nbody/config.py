@@ -75,6 +75,9 @@ class SimulationConfig:
         Factores del integrador (ver `cosmoweb.nbody.integrator`).
     seed : int
         Semilla de las condiciones iniciales.
+    fixed_amplitude, invert_phases : bool
+        Condiciones iniciales *paired-fixed* (módulo 5): amplitud de los modos
+        fijada y fases invertidas. Por defecto, un campo gaussiano normal.
     backend : {"numpy", "numba"}
         Implementación del CIC.
     gradient : {"finite", "fourier"}
@@ -101,6 +104,8 @@ class SimulationConfig:
     spacing: Literal["linear", "log"] = "linear"
     scheme: Scheme = "fastpm"
     seed: int = 42
+    fixed_amplitude: bool = False
+    invert_phases: bool = False
     backend: Backend = "numpy"
     gradient: GradientMethod = "finite"
     fft_workers: int = -1
@@ -153,6 +158,12 @@ class SimulationConfig:
         """Diccionario de tipos simples, apto para YAML."""
         data = asdict(self)
         data["snapshot_redshifts"] = list(self.snapshot_redshifts)
+        # Las opciones paired-fixed solo se escriben si están activadas: así
+        # las configuraciones anteriores al módulo 5 dan el mismo YAML y, por
+        # tanto, el mismo `simulation_id` en el lago.
+        for flag in ("fixed_amplitude", "invert_phases"):
+            if not data[flag]:
+                del data[flag]
         return data
 
     def to_yaml(self) -> str:

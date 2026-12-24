@@ -16,6 +16,7 @@ nav = [
   { "Rendimiento" = "rendimiento.md" },
   { "Datos" = "datos.md" },
   { "Informe exploratorio" = "informe.md" },
+  { "Estadística" = "estadistica.md" },
   { "API" = "api.md" },
   { "Markdown in 5min" = "markdown.md" },
 ]

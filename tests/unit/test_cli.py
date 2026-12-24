@@ -216,3 +216,19 @@ def test_report_cli(tmp_path, monkeypatch) -> None:  # type: ignore[no-untyped-d
     assert llamadas["cfg"].output == tmp_path / "f"
     assert llamadas["animation"] is False
     assert "1 ficheros" in resultado.output
+
+
+def test_stats_cli(tmp_path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    from cosmoweb.stats import analysis
+
+    llamadas = {}
+
+    def falso(cfg):  # type: ignore[no-untyped-def]
+        llamadas["cfg"] = cfg
+        return [tmp_path / "a.png", tmp_path / "b.json"]
+
+    monkeypatch.setattr(analysis, "run_analysis", falso)
+    resultado = runner.invoke(app, ["stats", "--output", str(tmp_path / "o")])
+    assert resultado.exit_code == 0, resultado.output
+    assert llamadas["cfg"].output == tmp_path / "o"
+    assert "2 ficheros" in resultado.output
