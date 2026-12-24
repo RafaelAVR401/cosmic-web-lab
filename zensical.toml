@@ -14,6 +14,8 @@ nav = [
   { "Get started" = "index.md" },
   { "Simulación PM" = "simulacion.md" },
   { "Rendimiento" = "rendimiento.md" },
+  { "Datos" = "datos.md" },
+  { "API" = "api.md" },
   { "Markdown in 5min" = "markdown.md" },
 ]
 
