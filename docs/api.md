@@ -71,6 +71,26 @@ código fuente.
 
 ::: cosmoweb.data.sources.tng
 
+## Visualización
+
+::: cosmoweb.viz.style
+
+::: cosmoweb.viz.fields
+
+::: cosmoweb.viz.statistics
+
+::: cosmoweb.viz.halos
+
+::: cosmoweb.viz.compare
+
+::: cosmoweb.viz.animation
+
+::: cosmoweb.viz.camels
+
+## Informe
+
+::: cosmoweb.report
+
 ## Procedencia
 
 ::: cosmoweb.provenance

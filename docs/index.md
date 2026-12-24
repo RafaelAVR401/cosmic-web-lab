@@ -1,5 +1,7 @@
 # Cosmic Web Lab
 
+![Red cósmica a z = 0 en la simulación fiducial](assets/portada.png)
+
 Simulación de la formación de estructuras cosmológicas y análisis con
 técnicas de ciencia de datos: del campo de densidad inicial a un modelo
 desplegado que infiere los parámetros cosmológicos Ω_m y σ₈.
@@ -49,6 +51,7 @@ uv run cosmoweb simulate configs/fiducial_128.yaml   # simulación PM
 uv run cosmoweb ensemble configs/ensemble_lh_64.yaml # 200 simulaciones
 uv run cosmoweb lake build # halos y P(k) de todas las simulaciones
 uv run cosmoweb lake query sql/01_inventario.sql     # SQL sobre el lago
+uv run cosmoweb report     # informe exploratorio en reports/figures/
 uv run pytest              # tests
 ```
 
@@ -60,7 +63,8 @@ uv run pytest              # tests
 | 1 | Cosmología lineal y condiciones iniciales | Hecho |
 | 2 | Simulación particle-mesh | Hecho |
 | 3 | Ingeniería de datos y catálogos de halos | Hecho |
-| 4–6 | Análisis exploratorio, estadística e inferencia | Pendiente |
+| 4 | Análisis exploratorio y visualización | Hecho |
+| 5–6 | Estadística e inferencia | Pendiente |
 | 7–9 | Machine learning, deep learning e inferencia basada en simulaciones | Pendiente |
 | 10–11 | MLOps y producto | Pendiente |
 
@@ -73,4 +77,6 @@ uv run pytest              # tests
 - [Rendimiento](rendimiento.md): profiling y optimización con Numba.
 - [Datos](datos.md): halos con Friends-of-Friends, data lake en Parquet,
   SQL con DuckDB, ingesta de CAMELS, Quijote y TNG, y pipeline con DVC.
+- [Informe exploratorio](informe.md): cómo se forma la red cósmica y
+  cómo cambia con σ₈, en figuras que se regeneran en cada merge.
 - [API](api.md): referencia generada a partir del código fuente.

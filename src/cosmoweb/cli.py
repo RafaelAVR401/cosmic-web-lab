@@ -371,3 +371,35 @@ def ingest_tng_cmd(
         typer.echo(str(error), err=True)
         raise typer.Exit(code=2) from error
     typer.echo(f"Cargado como {sim_id}")
+
+
+# --------------------------------------------------------------------------
+# Informe exploratorio (módulo 4)
+# --------------------------------------------------------------------------
+
+
+@app.command()
+def report(
+    config: Annotated[Path, typer.Argument(help="Configuración del informe.")] = Path(
+        "configs/informe.yaml"
+    ),
+    output: Annotated[
+        Path | None,
+        typer.Option(help="Carpeta de las figuras (sustituye la del YAML)."),
+    ] = None,
+    animation: Annotated[
+        bool, typer.Option("--animation/--no-animation", help="Genera el GIF.")
+    ] = True,
+    log_level: LogLevel = "INFO",
+) -> None:
+    """Genera el informe exploratorio: simula lo que falte y dibuja las figuras."""
+    from dataclasses import replace
+
+    from cosmoweb.report import ReportConfig, build_report
+
+    _setup_logging(log_level)
+    cfg = ReportConfig.from_file(config)
+    if output is not None:
+        cfg = replace(cfg, output=output)
+    produced = build_report(cfg, animation=animation)
+    typer.echo(f"{len(produced)} ficheros en {cfg.output}")

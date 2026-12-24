@@ -1,0 +1,22 @@
+# Como fiducial_128.yaml (misma semilla, mismas fases) pero con σ8 = 0,7.
+# Comparar las dos aísla el efecto físico de σ8 (módulo 4).
+n_particles: 128
+n_mesh: 256
+box_size: 256.0
+z_initial: 49.0
+z_final: 0.0
+n_steps: 20
+spacing: linear
+scheme: fastpm
+seed: 42
+backend: numba
+gradient: finite
+fft_workers: -1
+output_dir: data/sims/fiducial_128_sigma8_07
+snapshot_redshifts: [0.0]
+cosmology:
+  omega_m: 0.3175
+  omega_b: 0.049
+  h: 0.6711
+  n_s: 0.9624
+  sigma8: 0.7

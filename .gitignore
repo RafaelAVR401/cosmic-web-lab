@@ -228,6 +228,10 @@ __marimo__/
 *.h5
 *.hdf5
 
+# Figuras generadas por `cosmoweb report` (se regeneran en la CI)
+/reports/
+/docs/figuras/
+
 # Secretos (API key de IllustrisTNG)
 .env
 

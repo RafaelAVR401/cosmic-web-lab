@@ -194,3 +194,25 @@ def test_ingest_camels(monkeypatch, tmp_path) -> None:  # type: ignore[no-untype
     )  # fmt: skip
     assert resultado.exit_code == 0, resultado.output
     assert llamadas["n_maps"] == 15 and llamadas["field"] == "Mgas"
+
+
+def test_report_cli(tmp_path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    from cosmoweb import report as report_module
+
+    llamadas = {}
+
+    def falso(cfg, animation=True):  # type: ignore[no-untyped-def]
+        llamadas["cfg"] = cfg
+        llamadas["animation"] = animation
+        return [tmp_path / "a.png"]
+
+    monkeypatch.setattr(report_module, "build_report", falso)
+    config = tmp_path / "informe.yaml"
+    config.write_text("fiducial: configs/fiducial_128.yaml\n")
+    resultado = runner.invoke(
+        app, ["report", str(config), "--output", str(tmp_path / "f"), "--no-animation"]
+    )
+    assert resultado.exit_code == 0, resultado.output
+    assert llamadas["cfg"].output == tmp_path / "f"
+    assert llamadas["animation"] is False
+    assert "1 ficheros" in resultado.output
