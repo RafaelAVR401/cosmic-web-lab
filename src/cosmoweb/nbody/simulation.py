@@ -91,6 +91,8 @@ class Simulation:
             box_size=cfg.box_size,
             a_initial=cfg.a_initial,
             seed=cfg.seed,
+            fixed_amplitude=cfg.fixed_amplitude,
+            invert_phases=cfg.invert_phases,
         )
         momenta = ics.a * ics.velocities / H0
         return ParticleState(positions=ics.positions, momenta=momenta, a=ics.a)

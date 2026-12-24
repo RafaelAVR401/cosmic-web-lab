@@ -98,6 +98,9 @@ def zeldovich_ics(
     box_size: float,
     a_initial: float,
     seed: int,
+    *,
+    fixed_amplitude: bool = False,
+    invert_phases: bool = False,
 ) -> InitialConditions:
     r"""Genera condiciones iniciales con la aproximación de Zel'dovich.
 
@@ -116,6 +119,8 @@ def zeldovich_ics(
         Factor de escala inicial; típicamente $0.02$ ($z \approx 49$).
     seed : int
         Semilla del generador de números aleatorios.
+    fixed_amplitude, invert_phases : bool, optional
+        Simulaciones *paired-fixed* (ver `gaussian_field_fourier`).
 
     Returns
     -------
@@ -127,7 +132,13 @@ def zeldovich_ics(
     grid = FourierGrid(n=n, box_size=box_size)
     power = LinearPower(cosmo)
     rng = np.random.default_rng(seed)
-    delta_k = gaussian_field_fourier(grid, power, rng)
+    delta_k = gaussian_field_fourier(
+        grid,
+        power,
+        rng,
+        fixed_amplitude=fixed_amplitude,
+        invert_phases=invert_phases,
+    )
     psi = displacement_field(delta_k, grid).reshape(3, -1).T
 
     growth = float(cosmo.growth_factor(a_initial))
